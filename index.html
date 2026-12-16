@@ -774,32 +774,32 @@ dialog#boxDlg::backdrop { background: rgba(10, 14, 22, .55); }
 html, body { margin: 0; overscroll-behavior: none; }
 body { min-height: max(220vh, 1800px); }
 .ltdone, .lt-main, #ltRedraw { display: none !important; }
-dialog#ltDlg { bottom: calc(76px + env(safe-area-inset-bottom)); left: 8px; right: 8px; width: auto; max-height: 50vh; margin: 0; }
+dialog#ltDlg { bottom: calc(76px + calc(env(safe-area-inset-bottom) + var(--vvb, 0px))); left: 8px; right: 8px; width: auto; max-height: 50vh; margin: 0; }
 @media (min-width: 700px) { dialog#ltDlg { left: auto; right: 16px; width: 340px; } }
-.vbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 7300; display: flex; align-items: stretch; gap: 4px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(10px); border-top: 2px solid var(--ink); }
+.vbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 7300; display: flex; align-items: stretch; gap: 4px; padding: 6px 8px calc(6px + calc(env(safe-area-inset-bottom) + var(--vvb, 0px))); background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(10px); border-top: 2px solid var(--ink); }
 .vtools { flex: 1; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .vtools::-webkit-scrollbar { display: none; }
 .vsep { width: 2px; margin: 6px 2px; background: var(--line); border-radius: 2px; flex: none; }
 .vb { flex: none; width: 52px; height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 2px solid transparent; border-radius: 14px; background: transparent; color: var(--ink); font: 700 10.5px/1 var(--font-body); padding: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .vb svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.vb:active { background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.vb.on { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border-color: var(--accent); color: var(--accent); }
+.vb:active { background: rgba(255,255,255,.12); }
+.vb.on { background: rgba(255,255,255,.16); border-color: transparent; color: var(--pfg, #fff); }
 .vb:disabled { opacity: .35; }
-.vq { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 7290; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--surface); box-shadow: 0 6px 20px rgba(0, 0, 0, .22); font: 700 13px/1 var(--font-body); color: var(--ink); width: min(360px, calc(100% - 24px)); }
+.vq { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(80px + calc(env(safe-area-inset-bottom) + var(--vvb, 0px))); z-index: 7290; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--surface); box-shadow: 0 6px 20px rgba(0, 0, 0, .22); font: 700 13px/1 var(--font-body); color: var(--ink); width: min(360px, calc(100% - 24px)); }
 .vq[hidden] { display: none; }
 .vq input { flex: 1; min-width: 0; accent-color: var(--accent); height: 28px; }
 .vq output { min-width: 2.4em; text-align: right; font-variant-numeric: tabular-nums; }
 .vhint { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 7280; max-width: calc(100% - 32px); padding: 8px 14px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 86%, transparent); color: #fff; font: 700 13px/1.3 var(--font-body); text-align: center; pointer-events: none; transition: opacity .3s; }
 .vhint.off { opacity: 0; }
-.toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
-body.hasq dialog#ltDlg { bottom: calc(136px + env(safe-area-inset-bottom)); max-height: 42vh; }
+.toast { bottom: calc(150px + calc(env(safe-area-inset-bottom) + var(--vvb, 0px))); }
+body.hasq dialog#ltDlg { bottom: calc(136px + calc(env(safe-area-inset-bottom) + var(--vvb, 0px))); max-height: 42vh; }
 .vb { width: 48px; }
 html, body { background: #fff !important; background-image: none !important; }
 body::before, body::after { display: none !important; }
 :root { --sa: .2; --sx: 10px; --sy: 14px; --sb: 7px; }
 .ltlayer { filter: drop-shadow(var(--sx) var(--sy) var(--sb) rgba(20, 30, 45, var(--sa))) drop-shadow(calc(var(--sx) * .2) calc(var(--sy) * .2) calc(var(--sb) * .3) rgba(20, 30, 45, calc(var(--sa) * .8))); }
 .vbg { position: fixed; inset: 0; z-index: 0; background: #fff center / cover no-repeat; pointer-events: none; }
-.vbgp { flex-direction: column; position: fixed; left: 0; right: 0; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 7295; display: flex; gap: 6px; padding: 10px 12px; background: color-mix(in srgb, var(--surface) 96%, transparent); border-top: 2px solid var(--ink); }
+.vbgp { flex-direction: column; position: fixed; left: 0; right: 0; bottom: calc(76px + calc(env(safe-area-inset-bottom) + var(--vvb, 0px))); z-index: 7295; display: flex; gap: 6px; padding: 10px 12px; background: color-mix(in srgb, var(--surface) 96%, transparent); border-top: 2px solid var(--ink); }
 .vbrow { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .vsh { display: grid; grid-template-columns: 3em 1fr 2.6em; gap: 8px; align-items: center; font: 700 12.5px/1 var(--font-body); color: var(--ink); }
 .vsh input { width: 100%; height: 24px; accent-color: var(--accent); }
@@ -813,7 +813,7 @@ body::before, body::after { display: none !important; }
 
 .ltlayer.ltsh { z-index: 4399; filter: brightness(0) opacity(var(--sa)); }
 body.nearsh .ltlayer:not(.ltsh) { filter: none; }
-.vbreset.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); }
+.vbreset.on { border-color: var(--accent); background: rgba(255,255,255,.16); color: var(--accent); }
 .vbgp { max-height: 62vh; overflow-y: auto; }
 
 dialog#ltDlg.peek { opacity: 1; }
@@ -887,43 +887,43 @@ dialog#ltDlg .lt-chip.ico[aria-pressed="true"] { color: #fff; }
 
 /* ===== 面板外觀可自訂：--pbgc 面板色（含不透明度）、--pbgs 面板純色、--pfg 字色、--pfs 字體倍率 ===== */
 :root { --pbgc: rgba(12, 16, 24, .74); --pbgs: #0c1018; --pfg: #ffffff; --pfs: 1; }
-dialog#ltDlg { --ink: var(--pfg); --muted: color-mix(in srgb, var(--pfg) 68%, transparent); --line: color-mix(in srgb, var(--pfg) 26%, transparent); --surface: color-mix(in srgb, var(--pfg) 12%, transparent); --accent: var(--pfg); --accent-ink: var(--pbgs); background: var(--pbgc); color: var(--pfg); font-size: calc(16px * var(--pfs)); border-top-color: color-mix(in srgb, var(--pfg) 28%, transparent); }
-dialog#ltDlg .b-head { color: var(--pfg); border-bottom-color: color-mix(in srgb, var(--pfg) 14%, transparent); }
+dialog#ltDlg { --ink: var(--pfg); --muted: var(--pfg68, rgba(255,255,255,0.68)); --line: var(--pfg26, rgba(255,255,255,0.26)); --surface: var(--pfg12, rgba(255,255,255,0.12)); --accent: var(--pfg); --accent-ink: var(--pbgs); background: var(--pbgc); color: var(--pfg); font-size: calc(16px * var(--pfs)); border-top-color: var(--pfg28, rgba(255,255,255,0.28)); }
+dialog#ltDlg .b-head { color: var(--pfg); border-bottom-color: var(--pfg14, rgba(255,255,255,0.14)); }
 dialog#ltDlg .b-head h3 { font-size: .78em; }
 dialog#ltDlg .b-close { font-size: .75em; width: 1.6em; height: 1.6em; }
-dialog#ltDlg .b-close:hover { background: color-mix(in srgb, var(--pfg) 10%, transparent); }
-dialog#ltDlg .lt-tabs { border-bottom-color: color-mix(in srgb, var(--pfg) 14%, transparent); }
-dialog#ltDlg .lt-tab { color: color-mix(in srgb, var(--pfg) 55%, transparent); font-size: .8em; }
+dialog#ltDlg .b-close:hover { background: var(--pfg10, rgba(255,255,255,0.10)); }
+dialog#ltDlg .lt-tabs { border-bottom-color: var(--pfg14, rgba(255,255,255,0.14)); }
+dialog#ltDlg .lt-tab { color: var(--pfg55, rgba(255,255,255,0.55)); font-size: .8em; }
 dialog#ltDlg .lt-tab[aria-pressed="true"] { color: var(--pfg); border-bottom-color: var(--pfg); }
-dialog#ltDlg .lt-chip, dialog#ltDlg .vbreset, dialog#ltDlg .lt-reset, dialog#ltDlg .lt-act { color: var(--pfg); background: color-mix(in srgb, var(--pfg) 9%, transparent); font-size: .85em; }
-dialog#ltDlg .lt-chip:hover, dialog#ltDlg .vbreset:hover { background: color-mix(in srgb, var(--pfg) 17%, transparent); }
+dialog#ltDlg .lt-chip, dialog#ltDlg .vbreset, dialog#ltDlg .lt-reset, dialog#ltDlg .lt-act { color: var(--pfg); background: var(--pfg9, rgba(255,255,255,0.09)); font-size: .85em; }
+dialog#ltDlg .lt-chip:hover, dialog#ltDlg .vbreset:hover { background: var(--pfg17, rgba(255,255,255,0.17)); }
 dialog#ltDlg .lt-chip[aria-pressed="true"], dialog#ltDlg .vbreset.on { background: var(--pfg); color: var(--pbgs); }
 dialog#ltDlg .lt-chip.ico { color: var(--pfg); }
-dialog#ltDlg .lt-chip.ico[aria-pressed="true"] { background: color-mix(in srgb, var(--pfg) 9%, transparent); box-shadow: inset 0 0 0 1.5px var(--pfg); color: var(--pfg); }
+dialog#ltDlg .lt-chip.ico[aria-pressed="true"] { background: var(--pfg9, rgba(255,255,255,0.09)); box-shadow: inset 0 0 0 1.5px var(--pfg); color: var(--pfg); }
 dialog#ltDlg .lt-l, dialog#ltDlg .lt-tip { font-size: .8em; }
 dialog#ltDlg .vsh { font-size: .8em; color: var(--pfg); }
 dialog#ltDlg .lt-row.lt-st > .lt-l { font-size: .85em; }
 dialog#ltDlg .lt-ck span, dialog#ltDlg .lt-row.lt-ck { font-size: .95em; }
-dialog#ltDlg .vsh output, dialog#ltDlg output { color: color-mix(in srgb, var(--pfg) 80%, transparent); }
-dialog#ltDlg .lt-num, dialog#ltDlg input[type="number"] { color: var(--pfg); border-bottom-color: color-mix(in srgb, var(--pfg) 40%, transparent); font-size: .9em; }
-dialog#ltDlg input[type="range"]::-webkit-slider-runnable-track { background: color-mix(in srgb, var(--pfg) 85%, transparent); }
-dialog#ltDlg input[type="range"]::-moz-range-track { background: color-mix(in srgb, var(--pfg) 85%, transparent); }
+dialog#ltDlg .vsh output, dialog#ltDlg output { color: var(--pfg80, rgba(255,255,255,0.80)); }
+dialog#ltDlg .lt-num, dialog#ltDlg input[type="number"] { color: var(--pfg); border-bottom-color: var(--pfg40, rgba(255,255,255,0.40)); font-size: .9em; }
+dialog#ltDlg input[type="range"]::-webkit-slider-runnable-track { background: var(--pfg85, rgba(255,255,255,0.85)); }
+dialog#ltDlg input[type="range"]::-moz-range-track { background: var(--pfg85, rgba(255,255,255,0.85)); }
 dialog#ltDlg input[type="range"]::-webkit-slider-thumb { background: var(--pfg); }
 dialog#ltDlg input[type="range"]::-moz-range-thumb { background: var(--pfg); }
-dialog#ltDlg input[type="checkbox"] { border-color: color-mix(in srgb, var(--pfg) 70%, transparent); }
+dialog#ltDlg input[type="checkbox"] { border-color: var(--pfg70, rgba(255,255,255,0.70)); }
 dialog#ltDlg input[type="checkbox"]::after { border-color: var(--pfg); }
 dialog#ltDlg .vbt span { background: var(--pbgc); color: var(--pfg); }
 dialog#ltDlg .vbt.on { outline-color: var(--pfg); }
 .vbar, .vq, .vhint { background: var(--pbgc); }
-.vb { color: color-mix(in srgb, var(--pfg) 72%, transparent); font-size: calc(10.5px * var(--pfs)); }
+.vb { color: var(--pfg72, rgba(255,255,255,0.72)); font-size: calc(10.5px * var(--pfs)); }
 .vb.on { color: var(--pfg); border-bottom-color: var(--pfg); }
 .vq { color: var(--pfg); font-size: calc(13px * var(--pfs)); }
-.vq input::-webkit-slider-runnable-track { background: color-mix(in srgb, var(--pfg) 85%, transparent); }
+.vq input::-webkit-slider-runnable-track { background: var(--pfg85, rgba(255,255,255,0.85)); }
 .vq input::-webkit-slider-thumb { background: var(--pfg); }
 .vhint { color: var(--pfg); font-size: calc(13px * var(--pfs)); }
 .vpan-row { display: flex; align-items: center; gap: 10px; font-size: .8em; }
 .vpan-row > span { flex: 0 0 5em; }
-.vpan-row input[type="color"] { width: 44px; height: 26px; padding: 0; border: 1px solid color-mix(in srgb, var(--pfg) 40%, transparent); border-radius: 2px; background: transparent; }
+.vpan-row input[type="color"] { width: 44px; height: 26px; padding: 0; border: 1px solid var(--pfg40, rgba(255,255,255,0.40)); border-radius: 2px; background: transparent; }
 
 /* 不使用粗體 */
 dialog#ltDlg, dialog#ltDlg *, .vbar, .vbar *, .vq, .vq *, .vhint, .vbgp, .vbgp * { font-weight: 400 !important; }
@@ -931,7 +931,7 @@ dialog#ltDlg, dialog#ltDlg *, .vbar, .vbar *, .vq, .vq *, .vhint, .vbgp, .vbgp *
 /* 讓「陰影」「太陽」「更多」的拉桿列，和「風」的拉桿列同樣風格：淡色小標籤＋細拉桿＋底線數字 */
 dialog#ltDlg .vsh, dialog#ltDlg .vpan-row.vsh { display: grid; grid-template-columns: 4.6em 1fr 4.6em; gap: 8px; align-items: center; font-size: 1em; color: var(--muted); }
 dialog#ltDlg .vsh > span:first-child { font-size: .85em; color: var(--muted); }
-dialog#ltDlg .vsh output { font-size: .95em; text-align: center; color: var(--pfg); border-bottom: 1px solid color-mix(in srgb, var(--pfg) 40%, transparent); padding: 4px 0 3px; min-width: 0; }
+dialog#ltDlg .vsh output { font-size: .95em; text-align: center; color: var(--pfg); border-bottom: 1px solid var(--pfg40, rgba(255,255,255,0.40)); padding: 4px 0 3px; min-width: 0; }
 dialog#ltDlg .vpan-row > span { font-size: .85em; color: var(--muted); flex: 0 0 4.6em; }
 
 /* 字體與拉桿圓點再小一點 */
@@ -952,7 +952,7 @@ dialog#ltDlg .lt-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscr
 dialog#ltDlg .lt-tabs { flex: none; margin: 0 10px; }
 
 
-.vnum { width: 3.6em; text-align: center; font: inherit; font-size: .95em; color: var(--pfg, #fff); background: transparent; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--pfg, #fff) 70%, transparent); border-radius: 0; padding: 4px 0 3px; outline: none; min-width: 0; }
+.vnum { width: 3.6em; text-align: center; font: inherit; font-size: .95em; color: var(--pfg, #fff); background: transparent; border: 0; border-bottom: 1px solid var(--pfg70, rgba(255,255,255,0.70)); border-radius: 0; padding: 4px 0 3px; outline: none; min-width: 0; }
 .vq .vnum { color: #fff; width: 2.8em; }
 .vsh output, .vq output { cursor: text; }
 
@@ -963,10 +963,10 @@ dialog#ltDlg .lt-tabs { flex: none; margin: 0 10px; }
 .vcp[hidden] { display: none; }
 .vcp-h { display: flex; align-items: center; gap: 10px; }
 .vcp-sw { width: 28px; height: 28px; border: 1px solid rgba(255,255,255,.5); flex: none; }
-.vcp-hex { flex: 1; min-width: 0; background: transparent; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--pfg, #fff) 50%, transparent); color: var(--pfg, #fff); font: inherit; padding: 4px 0; outline: none; }
+.vcp-hex { flex: 1; min-width: 0; background: transparent; border: 0; border-bottom: 1px solid var(--pfg50, rgba(255,255,255,0.50)); color: var(--pfg, #fff); font: inherit; padding: 4px 0; outline: none; }
 .vcp-ok { background: transparent; border: 0; color: var(--pfg, #fff); font: inherit; padding: 6px 10px; display: flex; align-items: center; }
 .vcp-r { display: flex; align-items: center; gap: 10px; }
-.vcp-r span { width: 2.6em; flex: none; color: color-mix(in srgb, var(--pfg, #fff) 68%, transparent); }
+.vcp-r span { width: 2.6em; flex: none; color: var(--pfg68, rgba(255,255,255,0.68)); }
 .vcp-r input[type=range] { flex: 1; min-width: 0; height: 4px; border-radius: 0; }
 
 dialog#ltDlg .vcp-r input[type="range"] { height: 4px !important; }
@@ -977,6 +977,17 @@ dialog#ltDlg .vcp-r input[type="range"]::-moz-range-thumb { width: 10px; height:
 .vcp-r { gap: 10px; min-height: 14px; }
 
 </style>
+<script>
+if (!Array.prototype.at) Object.defineProperty(Array.prototype, "at", { value: function (i) { i = Math.trunc(i) || 0; if (i < 0) i += this.length; return this[i]; }, configurable: true, writable: true });
+window.addEventListener("error", function (e) {
+  try { var d = document.getElementById("vErr"); if (!d) { d = document.createElement("div"); d.id = "vErr"; d.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:99999;background:#b00020;color:#fff;font:12px/1.4 sans-serif;padding:6px 10px;white-space:pre-wrap;word-break:break-all"; document.body.appendChild(d); } d.textContent += (e.message || "error") + " @" + (e.lineno || "?") + ":" + (e.colno || "?") + "\n"; } catch (x) {}
+});
+(function () {
+  var vv = window.visualViewport; if (!vv) return;
+  function s() { var g = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)); document.documentElement.style.setProperty("--vvb", g + "px"); }
+  s(); vv.addEventListener("resize", s); vv.addEventListener("scroll", s); window.addEventListener("resize", s);
+})();
+</script>
 </head>
 <body>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2196,7 +2207,7 @@ const vsvg = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
 function vbtn(id, label, ic, cls) { const b = el("button", "vb" + (cls ? " " + cls : "")); b.type = "button"; b.dataset.id = id; b.setAttribute("aria-label", label); b.innerHTML = vsvg(ic) + "<span>" + label + "</span>"; return b; }
 const vbar = el("div", "vbar"), vtools = el("div", "vtools");
 VT.forEach(([id, label, ic, tip]) => { const b = vbtn(id, label, ic); b.addEventListener("click", () => { ltSetMode(ltMode === id ? null : id); if (ltMode) vHint(tip); }); vtools.append(b); });
-const vUndo = vbtn("undo", "上一步", '<path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 010 12" transform="translate(0 -4)"/>'), vRedo = vbtn("redo", "下一步", '<path d="M15 7l5 5-5 5"/><path d="M20 12H10a6 6 0 000 12" transform="translate(0 -4)"/>'), vSet = vbtn("set", "設定", '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>');
+const vUndo = vbtn("undo", "上一步", '<path d="M9 5L4 10l5 5"/><path d="M4 10h10.5a5.5 5.5 0 010 11H11"/>'), vRedo = vbtn("redo", "下一步", '<path d="M15 5l5 5-5 5"/><path d="M20 10H9.5a5.5 5.5 0 000 11H13"/>'), vSet = vbtn("set", "設定", '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>');
 vUndo.addEventListener("click", () => { ltUndo(); syncUi(); }); vRedo.addEventListener("click", () => { ltRedo(); syncUi(); });
 vSet.addEventListener("click", () => { const d = $("ltDlg"); if (d.open) d.close(); else { if (ltTab === "bg" || ltTab === "sh" || ltTab === "pos") ltTab = "look"; d.show(); syncLtPanel(); } syncUi(); });
 vbar.append(vtools, el("span", "vsep"), vUndo, vRedo, vSet); document.body.append(vbar);
@@ -2463,6 +2474,7 @@ function vpanApply() {
   const r = document.documentElement.style, h = vpan.bg, n = parseInt(h.slice(1), 16) || 0;
   r.setProperty("--pbgc", "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + (vpan.op / 100).toFixed(2) + ")");
   r.setProperty("--pbgs", h); r.setProperty("--pfg", vpan.fg); r.setProperty("--pfs", (vpan.fs / 100).toFixed(2)); r.setProperty("--pbl", vpan.bl + "px");
+  { const f = parseInt((/^#[0-9a-f]{6}$/i.test(vpan.fg) ? vpan.fg : "#ffffff").slice(1), 16), c3 = ((f >> 16) & 255) + "," + ((f >> 8) & 255) + "," + (f & 255); [9, 10, 12, 14, 17, 26, 28, 40, 50, 55, 68, 70, 72, 80, 85].forEach(n => r.setProperty("--pfg" + n, "rgba(" + c3 + "," + (n / 100) + ")")); }
   try { localStorage.setItem("vinePanel", JSON.stringify(vpan)); } catch (e) {}
 }
 {
