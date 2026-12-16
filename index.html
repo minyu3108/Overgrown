@@ -2211,7 +2211,18 @@ VT.forEach(([id, label, ic, tip]) => { const b = vbtn(id, label, ic); b.addEvent
 const vUndo = vbtn("undo", "上一步", '<path d="M9 5L4 10l5 5"/><path d="M4 10h10.5a5.5 5.5 0 010 11H11"/>'), vRedo = vbtn("redo", "下一步", '<path d="M15 5l5 5-5 5"/><path d="M20 10H9.5a5.5 5.5 0 000 11H13"/>'), vSet = vbtn("set", "設定", '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>');
 vUndo.addEventListener("click", () => { ltUndo(); syncUi(); }); vRedo.addEventListener("click", () => { ltRedo(); syncUi(); });
 vSet.addEventListener("click", () => { const d = $("ltDlg"); if (d.open) d.close(); else { if (ltTab === "bg" || ltTab === "sh" || ltTab === "pos") ltTab = "look"; d.show(); syncLtPanel(); } syncUi(); });
-vbar.append(vtools, el("span", "vsep"), vUndo, vRedo, vSet); document.body.append(vbar);
+const FS_IN = '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', FS_OUT = '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>';
+const vFull = vbtn("full", "全螢幕", FS_IN), vfsEl = () => document.fullscreenElement || document.webkitFullscreenElement, vfsOk = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+vFull.hidden = !vfsOk;
+vFull.addEventListener("click", () => {
+  try {
+    if (vfsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { const r = document.documentElement, f = r.requestFullscreen || r.webkitRequestFullscreen; const p = f.call(r, { navigationUI: "hide" }); if (p && p.catch) p.catch(() => vHint("這個瀏覽器不讓開全螢幕")); }
+  } catch (e) { vHint("這個瀏覽器不讓開全螢幕"); }
+});
+function vfsSync() { const on = !!vfsEl(); vFull.classList.toggle("on", on); vFull.querySelector("svg").innerHTML = on ? FS_OUT : FS_IN; vFull.querySelector("span").textContent = on ? "離開全螢幕" : "全螢幕"; vFull.setAttribute("aria-label", on ? "離開全螢幕" : "全螢幕"); }
+document.addEventListener("fullscreenchange", vfsSync); document.addEventListener("webkitfullscreenchange", vfsSync);
+vbar.append(vtools, el("span", "vsep"), vUndo, vRedo, vFull, vSet); document.body.append(vbar);
 const vq = el("div", "vq"); vq.hidden = true; const vql = el("span"), vqi = el("input"), vqo = el("output"); vqi.type = "range"; vqi.min = 8; vqi.max = 90; vqi.step = 1; vq.append(vql, vqi, vqo); document.body.append(vq);
 vqi.addEventListener("input", () => { const k = VQ[ltMode]; if (!k) return; setLt({ [k[0]]: +vqi.value }); vqo.textContent = vqi.value; });
 const vh = el("div", "vhint off"); document.body.append(vh); let vhT = 0;
