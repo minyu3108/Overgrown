@@ -1168,7 +1168,7 @@ function ltColors() { if (lt.kind === "vine") return LT_VTHEMES[lt.vtheme].c; if
 function ltCustEnsure() { if (!Array.isArray(lt.customs) || !lt.customs.length) lt.customs = [lt.custom || "#ffb347"]; }
 /* 釘子的位置（x 用整頁寬度的比例、y 用頁面上的高度）與每一段線的下垂量；第一次先掛在卡片區上緣 */
 function ltEnsure() {
-  if (!Array.isArray(lt.pts) || lt.pts.length < 2) { const gt = Math.round(pageRect($("grid")).t) + (lt.kind === "vine" ? 36 : 0); lt.pts = [[.03, gt], [.5, gt], [.97, gt]]; lt.sags = lt.kind === "vine" ? [90, 90] : [56, 56]; }
+  if (!Array.isArray(lt.pts) || lt.pts.length < 2) { const gt = Math.round(Math.min(innerHeight * .2, 140)); lt.pts = [[.03, gt], [.5, gt], [.97, gt]]; lt.sags = lt.kind === "vine" ? [90, 90] : [56, 56]; }
   if (!Array.isArray(lt.sags)) lt.sags = [];
   while (lt.sags.length < lt.pts.length - 1) lt.sags.push(56);
   lt.sags.length = lt.pts.length - 1;
