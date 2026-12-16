@@ -978,6 +978,7 @@ dialog#ltDlg .vcp-r input[type="range"]::-moz-range-thumb { width: 10px; height:
 
 </style>
 <script>
+try { if (!localStorage.getItem("overgrownVine") && localStorage.getItem("toolHubVine")) localStorage.setItem("overgrownVine", localStorage.getItem("toolHubVine")); } catch (e) {}
 if (!Array.prototype.at) Object.defineProperty(Array.prototype, "at", { value: function (i) { i = Math.trunc(i) || 0; if (i < 0) i += this.length; return this[i]; }, configurable: true, writable: true });
 window.addEventListener("error", function (e) {
   try { var d = document.getElementById("vErr"); if (!d) { d = document.createElement("div"); d.id = "vErr"; d.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:99999;background:#b00020;color:#fff;font:12px/1.4 sans-serif;padding:6px 10px;white-space:pre-wrap;word-break:break-all"; document.body.appendChild(d); } d.textContent += (e.message || "error") + " @" + (e.lineno || "?") + ":" + (e.colno || "?") + "\n"; } catch (x) {}
@@ -1127,7 +1128,7 @@ const LT_MODE_IC = {
 };
 const LT_MODES = { steady: "恆亮", twinkle: "輪流閃", chase: "跑馬燈", breathe: "呼吸", random: "隨機" };
 /* 燈條和藤蔓是兩個各自獨立的東西：各有自己的設定、釘子、圖層，可以同時掛 */
-const LT_KEYS = { bulb: "toolHubLights", vine: "toolHubVine" };
+const LT_KEYS = { bulb: "overgrownBulb", vine: "overgrownVine" };
 function ltLoad(kind) {
   const o = { ...LT_DEF, kind }; if (kind === "vine") o.n = 70;
   try {
@@ -2353,7 +2354,9 @@ const vshP = new Map(), vshE = new Map();
 const vsm = u => { u = u < 0 ? 0 : u > 1 ? 1 : u; return u * u * (3 - 2 * u); };
 /* 離牆（固定點、根）越遠，陰影越模糊 */
 const vblur = f => { const B = vEff.b, v = Math.round((B * .15 + B * .85 * f) * 2) / 2; return v > 0 ? "blur(" + v + "px)" : "none"; };
+let vshTs = 0;
 function vshSync() {
+  vshTs = performance.now();
   const on = !!(lt && lt.on), near = vsh.n === 1, geo = ltLayer && ltLayer._geo;
   document.body.classList.toggle("nearsh", !!on); vshL.classList.toggle("nb", near);
   if (!on || !geo) { vshL.hidden = true; vSelfClear(); return; }
@@ -2364,9 +2367,9 @@ function vshSync() {
   const ux = vEff.ux, uy = vEff.uy, D = vEff.D, N = near ? Math.min(D, vsh.nd) : D;
   const seenB = new Set();
   geo.br.forEach(g => {
-    const n = g.P.length, F = new Float32Array(n), par = g.par && g.par.F, d0 = par ? par[Math.min(g.pi, par.length - 1)] : 0;
-    for (let i = 0; i < n; i++) { const rf = d0 + (1 - d0) * Math.pow(vsm(g.cum[i] / 150), 1.7); F[i] = Math.min(g.hf ? g.hf[i] : 1, rf); }
-    g.F = F;
+    const n = g.P.length, par = g.par && g.par.F, d0 = par ? par[Math.min(g.pi, par.length - 1)] : 0, fk = n + "|" + g.cum[n - 1] + "|" + d0 + "|" + (g.hf ? g.hf.length + ":" + g.hf[n - 1] + ":" + g.hf[0] : "-");
+    let F = g.F;
+    if (!F || g._Fk !== fk || F.length !== n) { F = new Float32Array(n); for (let i = 0; i < n; i++) { const rf = d0 + (1 - d0) * Math.pow(vsm(g.cum[i] / 150), 1.7); F[i] = Math.min(g.hf ? g.hf[i] : 1, rf); } g.F = F; g._Fk = fk; }
     const id = g.b.id; seenB.add(id);
     let ps = vshP.get(id); if (!ps) { ps = []; vshP.set(id, ps); }
     const sw = (parseFloat(g.path.getAttribute("stroke-width")) * vsh.sw).toFixed(1), CH = 8, nc = Math.max(1, Math.ceil((n - 1) / CH));
@@ -2375,7 +2378,7 @@ function vshSync() {
     for (let c = 0; c < nc; c++) {
       const i0 = c * CH, i1 = Math.min(n - 1, i0 + CH); let d = "", fs = 0;
       for (let i = i0; i <= i1; i++) { const o = N + (D - N) * F[i]; fs += F[i]; d += (i > i0 ? "L" : "M") + (g.P[i][0] + g.dx[i] + ux * o).toFixed(1) + " " + (g.P[i][1] + g.dy[i] + uy * o).toFixed(1); }
-      const p = ps[c]; p.setAttribute("stroke-width", sw); p.setAttribute("d", d); p.style.filter = near ? vblur(fs / (i1 - i0 + 1)) : "none";
+      const p = ps[c], fl = near ? vblur(fs / (i1 - i0 + 1)) : "none"; if (p._sw !== sw) { p.setAttribute("stroke-width", sw); p._sw = sw; } p.setAttribute("d", d); if (p._fl !== fl) { p.style.filter = fl; p._fl = fl; }
     }
   });
   vshP.forEach((ps, id) => { if (!seenB.has(id)) { ps.forEach(p => p.remove()); vshP.delete(id); } });
@@ -2386,14 +2389,14 @@ function vshSync() {
     let s = vshE.get(l.key);
     if (!s) { s = l.e.cloneNode(true); s._sig = l.e._sig; vshL.append(s); vshE.set(l.key, s); }
     if (s._sig !== l.e._sig) { s.innerHTML = l.e.innerHTML; s._sig = l.e._sig; s.style.left = l.e.style.left; s.style.top = l.e.style.top; }
-    s.style.filter = near ? vblur(f) : "none";
+    { const fl = near ? vblur(f) : "none"; if (s._fl !== fl) { s.style.filter = fl; s._fl = fl; } }
     s.style.transform = "translate(" + (ux * o).toFixed(1) + "px," + (uy * o).toFixed(1) + "px) " + (l.e.style.transform || "");
   });
   vshE.forEach((s, k) => { if (!seenL.has(k)) { s.remove(); vshE.delete(k); } });
   vSelfSync(geo);
 }
 { const _wf = ltWindFrame; ltWindFrame = function (a, b, c, d) { _wf(a, b, c, d); vshSync(); }; const _vr = ltVineRender; ltVineRender = function (a) { _vr(a); vshSync(); }; }
-setInterval(() => { vshSync(); }, 120);
+setInterval(() => { if (performance.now() - vshTs > 200) vshSync(); }, 120);
 
 /* 調整時讓面板變透明，看得到畫面的樣子 */
 {
@@ -2554,6 +2557,18 @@ document.addEventListener("click", ev => {
   vD.addEventListener("pointerdown", stop, true); vD.addEventListener("mousedown", stop, true);
   vD.addEventListener("click", e => { const i = e.target.closest('input[type="color"]'); if (!i) return; e.preventDefault(); tgt = i; load(/^#[0-9a-f]{6}$/i.test(i.value) ? i.value : "#888888"); cp.hidden = false; }, true);
 }
+
+/* 先在背景把面板各分頁排版過一次，第一次打開就不會卡 */
+setTimeout(() => {
+  const d = $("ltDlg"); if (d.open) return;
+  const t0 = ltTab;
+  try {
+    d.style.visibility = "hidden"; d.show();
+    ["look", "blink", "bg", "sh", "sun", "pos"].forEach(k => { ltTab = k; syncLtPanel(); void d.offsetHeight; });
+  } catch (e) {}
+  ltTab = t0; try { syncLtPanel(); } catch (e) {}
+  d.close(); d.style.visibility = ""; syncUi();
+}, 1500);
 
 </script>
 </body>
