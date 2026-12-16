@@ -976,6 +976,16 @@ dialog#ltDlg .vcp-r input[type="range"]::-webkit-slider-thumb { margin-top: -3px
 dialog#ltDlg .vcp-r input[type="range"]::-moz-range-thumb { width: 10px; height: 10px; }
 .vcp-r { gap: 10px; min-height: 14px; }
 
+.nohud .vbar, .nohud .vq, .nohud .vhint { display: none !important; }
+.vshow { position: fixed; left: 50%; bottom: calc(4px + env(safe-area-inset-bottom) + var(--vvb, 0px)); transform: translateX(-50%); z-index: 7300; width: 56px; height: 22px; padding: 0; border: 0; border-radius: 2px; background: rgba(0,0,0,.28); color: #fff; opacity: .45; display: flex; align-items: center; justify-content: center; }
+.vshow[hidden] { display: none; }
+.vshow svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; }
+
+/* 手機：直向拖動當作捲動，橫向才拉滑桿；右邊留一條窄邊專門用來捲動 */
+dialog#ltDlg input[type="range"], .vq input[type="range"], .vcp input[type="range"] { touch-action: pan-y; }
+dialog#ltDlg .lt-body { padding-right: 22px; }
+dialog#ltDlg .vcp { padding-right: 22px; }
+
 </style>
 <script>
 try { if (!localStorage.getItem("overgrownVine") && localStorage.getItem("toolHubVine")) localStorage.setItem("overgrownVine", localStorage.getItem("toolHubVine")); } catch (e) {}
@@ -2220,9 +2230,13 @@ vFull.addEventListener("click", () => {
     else { const r = document.documentElement, f = r.requestFullscreen || r.webkitRequestFullscreen; const p = f.call(r, { navigationUI: "hide" }); if (p && p.catch) p.catch(() => vHint("這個瀏覽器不讓開全螢幕")); }
   } catch (e) { vHint("這個瀏覽器不讓開全螢幕"); }
 });
-function vfsSync() { const on = !!vfsEl(); vFull.classList.toggle("on", on); vFull.querySelector("svg").innerHTML = on ? FS_OUT : FS_IN; vFull.querySelector("span").textContent = on ? "離開全螢幕" : "全螢幕"; vFull.setAttribute("aria-label", on ? "離開全螢幕" : "全螢幕"); }
+function vfsSync() { const on = !!vfsEl(); vFull.classList.toggle("on", on); vFull.querySelector("svg").innerHTML = on ? FS_OUT : FS_IN; vFull.querySelector("span").textContent = on ? "離開全螢幕" : "全螢幕"; vFull.setAttribute("aria-label", on ? "離開全螢幕" : "全螢幕"); if (window.vfsBtn) window.vfsBtn.textContent = on ? "離開全螢幕" : "全螢幕"; }
 document.addEventListener("fullscreenchange", vfsSync); document.addEventListener("webkitfullscreenchange", vfsSync);
-vbar.append(vtools, el("span", "vsep"), vUndo, vRedo, vFull, vSet); document.body.append(vbar);
+const vHide = vbtn("hide", "隱藏介面", '<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 4l16 16"/>');
+const vShow = el("button", "vshow"); vShow.type = "button"; vShow.setAttribute("aria-label", "顯示介面"); vShow.hidden = true; vShow.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>'; document.body.append(vShow);
+vHide.addEventListener("click", () => { const d = $("ltDlg"); if (d.open) d.close(); document.body.classList.add("nohud"); vShow.hidden = false; syncUi(); });
+vShow.addEventListener("click", () => { document.body.classList.remove("nohud"); vShow.hidden = true; });
+vbar.append(vtools, el("span", "vsep"), vUndo, vRedo, vSet); document.body.append(vbar);
 const vq = el("div", "vq"); vq.hidden = true; const vql = el("span"), vqi = el("input"), vqo = el("output"); vqi.type = "range"; vqi.min = 8; vqi.max = 90; vqi.step = 1; vq.append(vql, vqi, vqo); document.body.append(vq);
 vqi.addEventListener("input", () => { const k = VQ[ltMode]; if (!k) return; setLt({ [k[0]]: +vqi.value }); vqo.textContent = vqi.value; });
 const vh = el("div", "vhint off"); document.body.append(vh); let vhT = 0;
@@ -2298,7 +2312,7 @@ vbgFile.addEventListener("change", () => {
 vbgBuild();
 const vBg = vbtn("bg", "背景", '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 16l5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9" r="1.2"/>');
 vBg.addEventListener("click", () => { ltTab = "bg"; if (!vD.open) vD.show(); syncLtPanel(); syncUi(); });
-vbar.insertBefore(vBg, vUndo);
+/* 背景改從設定面板的「背景」分頁進入 */
 /* 太陽時間：影子的方向、長短、濃淡跟著時間變；晚上改成月光並讓畫面變暗 */
 const VSUN_D = { m: 0, t: 12, cyc: 3, t0: 0, s: 12, ni: 85, ex: 0, gl: 60, mb: 100, alt: 150 };
 let vsun = { ...VSUN_D }; try { Object.assign(vsun, JSON.parse(localStorage.getItem("vineSun") || "{}")); } catch (e) {}
@@ -2333,8 +2347,9 @@ const vNight = el("div", "vnight"); document.body.append(vNight); const vGlare =
 const sunG = el("input"); sunG.type = "range"; sunG.min = 0; sunG.max = 100; sunG.step = 1; const sunGo = el("output");
 sunG.addEventListener("input", () => { vsun.ex = +sunG.value; vshApply(); vsunUi(); });
 function sunRowG() { const r = el("label", "vsh"); r.append(el("span", "", "整體曝曬"), sunG, sunGo); return r; }
-const VSD = { a: 20, d: 17, b: 7, r: 54, n: 0, nd: 3, sw: 2.5, ao: 40, aoOn: 0 };
+const VSD = { a: 20, d: 17, b: 7, r: 54, n: 0, nd: 3, sw: 1, ao: 40, aoOn: 0 };
 let vsh = { ...VSD }; try { Object.assign(vsh, JSON.parse(localStorage.getItem("vineShadow") || "{}")); } catch (e) {}
+vsh.sw = 1;
 function vshApply(nosave) {
   vsunCalc(); const r = document.documentElement.style, e = vEff;
   r.setProperty("--sa", e.a.toFixed(3)); r.setProperty("--sx", (e.ux * e.D).toFixed(1) + "px"); r.setProperty("--sy", (e.uy * e.D).toFixed(1) + "px"); r.setProperty("--sb", e.b.toFixed(1) + "px");
@@ -2342,7 +2357,7 @@ function vshApply(nosave) {
   { const k = e.gl; r.setProperty("--gb", (1 + .7 * k).toFixed(3)); r.setProperty("--gs", (1 - .55 * k).toFixed(3)); r.setProperty("--gc", (1 - .35 * k).toFixed(3)); }
   if (!nosave) try { localStorage.setItem("vineShadow", JSON.stringify(vsh)); localStorage.setItem("vineSun", JSON.stringify(vsun)); } catch (e2) {}
 }
-[["a", "濃淡", 0, 70, 1, ""], ["d", "距離", 0, 60, 1, ""], ["b", "柔和", 0, 30, 1, ""], ["r", "方向", 0, 359, 1, "°"], ["nd", "貼牆距離", 0, 30, 1, ""], ["sw", "藤身粗細", 1, 6, .5, "×"], ["ao", "遮擋濃度", 0, 100, 1, ""]].forEach(([k, n, lo, hi, st, u]) => {
+[["a", "濃淡", 0, 70, 1, ""], ["d", "距離", 0, 60, 1, ""], ["b", "柔和", 0, 30, 1, ""], ["r", "方向", 0, 359, 1, "°"], ["nd", "貼牆距離", 0, 30, 1, ""], ["ao", "遮擋濃度", 0, 100, 1, ""]].forEach(([k, n, lo, hi, st, u]) => {
   const row = el("label", "vsh"), t = el("span", "", n), i = el("input"), o = el("output");
   i.type = "range"; i.min = lo; i.max = hi; i.step = st; i.value = vsh[k]; o.textContent = vsh[k] + u;
   i.addEventListener("input", () => { vsh[k] = +i.value; o.textContent = i.value + u; vshApply(); });
@@ -2355,7 +2370,7 @@ const aoBtn = el("button", "vbreset" + (vsh.aoOn ? " on" : ""), "遮擋陰影：
 aoBtn.addEventListener("click", () => { vsh.aoOn = vsh.aoOn ? 0 : 1; aoBtn.classList.toggle("on", !!vsh.aoOn); vshApply(); vshSync(); });
 vbgPick.append(aoBtn);
 const vshReset = el("button", "vbreset", "恢復陰影預設"); vshReset.type = "button";
-vshReset.addEventListener("click", () => { vsh = { ...VSD }; vbgPick.querySelectorAll(".vsh input").forEach((i, n) => { const k = ["a", "d", "b", "r", "nd", "sw", "ao"][n]; i.value = vsh[k]; i.nextElementSibling.textContent = vsh[k] + (k === "r" ? "°" : k === "sw" ? "×" : ""); nearBtn.classList.toggle("on", vsh.n === 1); aoBtn.classList.toggle("on", !!vsh.aoOn); }); vshApply(); });
+vshReset.addEventListener("click", () => { vsh = { ...VSD }; vbgPick.querySelectorAll(".vsh input").forEach((i, n) => { const k = ["a", "d", "b", "r", "nd", "ao"][n]; i.value = vsh[k]; i.nextElementSibling.textContent = vsh[k] + (k === "r" ? "°" : k === "sw" ? "×" : ""); nearBtn.classList.toggle("on", vsh.n === 1); aoBtn.classList.toggle("on", !!vsh.aoOn); }); vshApply(); });
 vbgPick.append(vshReset); vshApply();
 
 /* ========= 貼牆陰影：固定點與根的陰影靠近牆面 ========= */
@@ -2500,6 +2515,10 @@ function vpanApply() {
   rs.addEventListener("click", () => { vpan = { ...VPAN_D }; box.querySelectorAll(".vsh").forEach(r => { const k = r.dataset.k; r.querySelector("input").value = vpan[k]; r.querySelector("output").textContent = vpan[k] + r.dataset.u; }); box.querySelectorAll('input[type="color"]').forEach(i => { i.value = vpan[i.dataset.k]; }); vpanApply(); });
   box.append(sl("fs", "字體大小", 70, 150, "%"), sl("op", "不透明度", 10, 100, "%"), sl("bl", "模糊程度", 0, 40, "px"), cl("bg", "面板顏色"), cl("fg", "字體顏色"), rs);
   box.style.gap = "10px"; sec.prepend(box);
+  const vw = el("div", "lt-row"); vw.append(el("div", "lt-l", "畫面")); const vwb = el("div"); vwb.style.cssText = "display:flex;gap:8px;flex-wrap:wrap";
+  const fb = el("button", "vbreset", "全螢幕"), hb = el("button", "vbreset", "隱藏介面"); fb.type = hb.type = "button"; window.vfsBtn = fb; fb.hidden = !vfsOk;
+  fb.addEventListener("click", () => vFull.click()); hb.addEventListener("click", () => vHide.click());
+  vwb.append(fb, hb); vw.append(vwb); sec.prepend(vw);
 }
 vpanApply();
 
