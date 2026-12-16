@@ -1698,7 +1698,7 @@ ltPaint.addEventListener("pointerdown", ev => {
     ltVTouch(V); ltSave(V); ltRender(); syncLtPanel(); ltHintSet(ltPinTarget(V, ltW(), ev.clientX + scrollX, ev.clientY + scrollY)); return;
   }
   ltPaint.setPointerCapture(ev.pointerId);
-  const V = ltItems.vine.lt, W = ltW(), mode = ltMode, gs = { pushed: false }, aim = mode === "cut" || mode === "trim" || mode === "regrow", lift = ev.pointerType === "touch" && aim ? 44 : 0;
+  const V = ltItems.vine.lt, W = ltW(), mode = ltMode, gs = { pushed: false }, aim = mode === "cut" || mode === "trim" || mode === "regrow", lift = 0;
   let last = { x: ev.clientX, y: ev.clientY }, auto = 0, timer = 0, tg = null, dir = null, anchor = { x: ev.clientX, y: ev.clientY };
   const pt = () => [last.x + scrollX, last.y + scrollY - lift];
   const g = mode === "draw" ? ltStartDraw(V, W, pt()) : null;
