@@ -2292,10 +2292,13 @@ const vbgPick = secSh, vbRow = el("div", "vbrow"); secBg.append(vbRow);
   vTabs.insertBefore(vTabs.querySelector('[data-tab="look"]'), vTabs.firstChild); vTabs.insertBefore(vTabs.querySelector('[data-tab="blink"]'), vTabs.querySelector('[data-tab="bg"]'));
   ltTab = "look"; }
 let vbgUp = []; try { vbgUp = JSON.parse(localStorage.getItem("vineBgUp") || "[]").filter(u => u && u.id && /^data:image\//.test(u.d)); } catch (e) { vbgUp = []; }
+let vbgDB = null, vbgReady = false;
+const vbgIdb = () => new Promise(res => { try { const q = indexedDB.open("overgrown", 1); q.onupgradeneeded = () => q.result.createObjectStore("bg", { keyPath: "id" }); q.onsuccess = () => res(q.result); q.onerror = q.onblocked = () => res(null); } catch (e) { res(null); } });
+const vbgTx = (mode, fn) => new Promise((res, rej) => { const t = vbgDB.transaction("bg", mode); let q; try { q = fn(t.objectStore("bg")); } catch (e) { rej(e); return; } t.oncomplete = () => res(q && q.result); t.onerror = t.onabort = () => rej(t.error || new Error("idb")); });
 let vbgCur = "-1"; try { vbgCur = localStorage.getItem("vineBg") || "-1"; } catch (e) {}
 function vbgSrc(k) { if (String(k).startsWith("u")) { const u = vbgUp.find(x => "u" + x.id === k); return u ? u.d : null; } const n = parseInt(k, 10); return n >= 0 && n < VBG.length ? VBG[n][1] : null; }
 function vbgSet(k) {
-  k = String(k); const s = vbgSrc(k); if (!s) k = "-1";
+  k = String(k); const s = vbgSrc(k); if (!s && !vbgReady && k[0] === "u") { vbgCur = k; return; } if (!s) k = "-1";
   vbgCur = k; vbgEl.style.backgroundImage = s ? "url(" + s + ")" : "none";
   secBg.querySelectorAll(".vbt[data-k]").forEach(b => b.classList.toggle("on", b.dataset.k === k));
   try { localStorage.setItem("vineBg", k); } catch (e) {}
@@ -2307,7 +2310,7 @@ function vbgBuild() {
     const b = el("button", "vbt"); b.type = "button"; b.dataset.k = k; b.setAttribute("aria-label", "背景：" + n);
     if (d) b.style.backgroundImage = "url(" + d + ")"; else b.style.background = "#fff";
     b.append(el("span", "", n)); b.addEventListener("click", () => vbgSet(k));
-    if (del) { const x = el("i", "vbx", "×"); x.addEventListener("click", ev => { ev.stopPropagation(); vbgUp = vbgUp.filter(u => "u" + u.id !== k); try { localStorage.setItem("vineBgUp", JSON.stringify(vbgUp)); } catch (e) {} if (vbgCur === k) vbgSet("-1"); vbgBuild(); }); b.append(x); }
+    if (del) { const x = el("i", "vbx", "×"); x.addEventListener("click", ev => { ev.stopPropagation(); const gone = vbgUp.find(u => "u" + u.id === k); vbgUp = vbgUp.filter(u => "u" + u.id !== k); if (vbgDB) { vbgTx("readwrite", s => s.delete(gone.id)).catch(() => {}); try { URL.revokeObjectURL(gone.d); } catch (e) {} } else try { localStorage.setItem("vineBgUp", JSON.stringify(vbgUp)); } catch (e) {} if (vbgCur === k) vbgSet("-1"); vbgBuild(); }); b.append(x); }
     vbRow.append(b);
   };
   add("純白", null, "-1"); VBG.forEach(([n, d], k) => add(n, d, String(k))); vbgUp.forEach((u, k) => add("我的" + (k + 1), u.d, "u" + u.id, true));
@@ -2320,13 +2323,31 @@ vbgFile.addEventListener("change", () => {
   im.onload = () => {
     const sc = Math.min(1, 1200 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * sc); c.height = Math.round(im.naturalHeight * sc);
     c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-    const d = c.toDataURL("image/jpeg", .75), u = { id: Date.now().toString(36), d }; vbgUp.push(u);
-    try { localStorage.setItem("vineBgUp", JSON.stringify(vbgUp)); } catch (e) { toast("圖片太多，存不下，先刪掉幾張"); vbgUp.pop(); return; }
-    vbgCur = "u" + u.id; vbgBuild();
+    const done = u => { vbgUp.push(u); vbgCur = "u" + u.id; vbgBuild(); };
+    c.toBlob(blob => {
+      if (!blob) { toast("這個檔案打不開"); return; }
+      const id = Date.now().toString(36);
+      if (vbgDB) { vbgTx("readwrite", s => s.put({ id, blob, t: Date.now() })).then(() => done({ id, d: URL.createObjectURL(blob) })).catch(() => toast("存不下，裝置的空間可能不夠")); return; }
+      const rd = new FileReader(); rd.onload = () => { const u = { id, d: rd.result }; vbgUp.push(u); try { localStorage.setItem("vineBgUp", JSON.stringify(vbgUp)); } catch (e) { toast("圖片太多，存不下，先刪掉幾張"); vbgUp.pop(); return; } vbgCur = "u" + id; vbgBuild(); }; rd.readAsDataURL(blob);
+    }, "image/jpeg", .75);
   };
   im.onerror = () => { URL.revokeObjectURL(url); toast("這個檔案打不開"); }; im.src = url;
 });
 vbgBuild();
+/* 上傳的背景圖改存 IndexedDB（空間大，也不和其他工具搶 localStorage）；舊的圖會自動搬過去 */
+(async () => {
+  vbgDB = await vbgIdb();
+  if (vbgDB) {
+    try {
+      const old = vbgUp.filter(u => /^data:/.test(u.d));
+      for (const u of old) { const b = await (await fetch(u.d)).blob(); await vbgTx("readwrite", s => s.put({ id: u.id, blob: b, t: parseInt(u.id, 36) || Date.now() })); }
+      const all = await vbgTx("readonly", s => s.getAll()); all.sort((a, b) => a.t - b.t);
+      vbgUp = all.map(x => ({ id: x.id, d: URL.createObjectURL(x.blob) }));
+      if (old.length) try { localStorage.removeItem("vineBgUp"); } catch (e) {}
+    } catch (e) { vbgDB = null; }
+  }
+  vbgReady = true; vbgBuild();
+})();
 const vBg = vbtn("bg", "背景", '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 16l5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9" r="1.2"/>');
 vBg.addEventListener("click", () => { ltTab = "bg"; if (!vD.open) vD.show(); syncLtPanel(); syncUi(); });
 /* 背景改從設定面板的「背景」分頁進入 */
