@@ -772,8 +772,8 @@ dialog#boxDlg::backdrop { background: rgba(10, 14, 22, .55); }
 }
 /* ===== 純享版 ===== */
 html, body { margin: 0; overscroll-behavior: none; }
-html, body { height: 100%; overflow: hidden; }
-body { min-height: 0; position: relative; }
+body { min-height: max(220vh, 1800px); }
+html.lockscroll, html.lockscroll body { overflow: hidden; }
 .ltdone, .lt-main, #ltRedraw { display: none !important; }
 dialog#ltDlg { bottom: calc(76px + calc(env(safe-area-inset-bottom) + var(--vvb, 0px))); left: 8px; right: 8px; width: auto; max-height: 50vh; margin: 0; }
 @media (min-width: 700px) { dialog#ltDlg { left: auto; right: 16px; width: 340px; } }
@@ -2559,7 +2559,11 @@ function vpanApply() {
   const vw = el("div", "lt-row"); vw.append(el("div", "lt-l", "畫面")); const vwb = el("div"); vwb.style.cssText = "display:flex;gap:8px;flex-wrap:wrap";
   const fb = el("button", "vbreset", "全螢幕"), hb = el("button", "vbreset", "隱藏介面"); fb.type = hb.type = "button"; window.vfsBtn = fb;
   fb.addEventListener("click", () => vFull.click()); hb.addEventListener("click", () => vHide.click());
-  vwb.append(fb, hb); vw.append(vwb); sec.prepend(vw);
+  const lk = el("button", "vbreset", "固定畫面"); lk.type = "button"; lk.title = "固定在目前的畫面位置，不能再上下捲動";
+  const lkSet = on => { document.documentElement.classList.toggle("lockscroll", on); lk.classList.toggle("on", on); lk.setAttribute("aria-pressed", on); try { localStorage.setItem("overgrownLock", on ? "1" : "0"); if (on) localStorage.setItem("overgrownLockY", String(Math.round(scrollY))); } catch (e) {} };
+  lk.addEventListener("click", () => lkSet(!document.documentElement.classList.contains("lockscroll")));
+  { let v = "0"; try { v = localStorage.getItem("overgrownLock") || "0"; } catch (e) {} if (v === "1") { let y = 0; try { y = +localStorage.getItem("overgrownLockY") || 0; } catch (e) {} document.documentElement.classList.add("lockscroll"); lk.classList.add("on"); lk.setAttribute("aria-pressed", "true"); try { history.scrollRestoration = "manual"; } catch (e) {} const go = () => scrollTo(0, y); go(); requestAnimationFrame(go); addEventListener("load", go); setTimeout(go, 300); } }
+  vwb.append(fb, hb, lk); vw.append(vwb); sec.prepend(vw);
 }
 vpanApply();
 
